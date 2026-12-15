@@ -1,7 +1,12 @@
 // composables/useGithub.ts
 import { readonly, ref } from "vue";
 import type { ComputedRef } from "vue";
-import type { GithubUser, PullRequest, ReviewStatus } from "@/types";
+import type {
+  ActivityEvent,
+  GithubUser,
+  PullRequest,
+  ReviewStatus,
+} from "@/types";
 
 interface GithubErrorBody {
   message?: string;
@@ -42,6 +47,9 @@ export interface ActivityMetrics {
   createdInPeriod: number;
   mergedInPeriod: number;
   avgLeadTimeHours: number | null;
+  /** Individual opened/merged events in the window, for the throughput chart. */
+  openedEvents: ActivityEvent[];
+  mergedEvents: ActivityEvent[];
 }
 
 export interface ReviewStatsMetrics {
@@ -591,6 +599,14 @@ export function useGithub(
       createdInPeriod: createdInPeriod.length,
       mergedInPeriod: mergedInPeriod.length,
       avgLeadTimeHours,
+      openedEvents: createdInPeriod.map((pr) => ({
+        at: new Date(pr.created_at).getTime(),
+        author: pr.user.login,
+      })),
+      mergedEvents: mergedInPeriod.map((pr) => ({
+        at: new Date(pr.merged_at!).getTime(),
+        author: pr.user.login,
+      })),
     };
   }
 

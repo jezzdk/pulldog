@@ -19,6 +19,7 @@
 - **Custom per-author sounds** — optionally load `pr_open.mp3` / `pr_changes.mp3` / `pr_approved.mp3` / `pr_merged.mp3` / `pr_closed.mp3` from each author's `pulldog-sounds` GitHub repo
 - **Voice announcements (optional)** — OpenAI-powered TTS for new, changes-requested, approved, merged, and closed PR events; bring your own key via Settings, or set it in the environment
 - **7-day summary bar** — total open PRs, PRs opened, PRs merged, average lead time, and merge rate
+- **Day timeline / throughput chart** — an avatar timeline of today's opened, merged, and closed PRs, or flip the **Throughput** switch next to the Author filter for a line chart of PRs opened vs merged per hour (12h/24h) or per day (7d/14d/30d) over the selected period, with dashed lines for each average and a **Weekends** switch to leave Saturdays and Sundays out of the chart and averages; respects the repo and author filters and the choice is remembered
 - **Light / dark / system theme** — persisted to `localStorage`, respects OS preference in system mode
 - **Auto-refresh** — configurable poll interval (15s to 30m, default 1 minute); detects new, merged, and closed PRs and triggers notifications
 - **Flexible filtering** — by status, SLA state, repo, author, staleness (7d+), free-text search, and title-regex exclusions

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import Input from "@/components/ui/Input.vue";
 import MultiSelect from "@/components/ui/MultiSelect.vue";
+import Switch from "@/components/ui/Switch.vue";
+import type { TimelineView } from "@/types";
 
 interface FilterOption {
   v: string;
@@ -27,6 +29,8 @@ defineProps<{
   authorAvatars: Record<string, string>;
   selectedRepos: string[];
   selectedAuthors: string[];
+  timelineView: TimelineView;
+  showTimelineToggle: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -34,6 +38,7 @@ const emit = defineEmits<{
   "update:searchQ": [value: string];
   "update:selectedRepos": [value: string[]];
   "update:selectedAuthors": [value: string[]];
+  "update:timelineView": [value: TimelineView];
 }>();
 </script>
 
@@ -78,6 +83,22 @@ const emit = defineEmits<{
       :selected="selectedAuthors"
       @update:selected="emit('update:selectedAuthors', $event)"
     />
+
+    <!-- Timeline view: per-day avatars vs opened/merged throughput -->
+    <label
+      v-if="showTimelineToggle"
+      class="ml-1 flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-muted-foreground select-none"
+      title="Swap the day timeline for a PRs opened vs merged chart over the selected period"
+    >
+      <Switch
+        size="sm"
+        :model-value="timelineView === 'throughput'"
+        @update:model-value="
+          emit('update:timelineView', $event ? 'throughput' : 'day')
+        "
+      />
+      Throughput
+    </label>
 
     <!-- Search -->
     <Input

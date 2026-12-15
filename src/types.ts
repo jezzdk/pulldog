@@ -11,6 +11,14 @@ export type SlaStatus = "ok" | "warning" | "breach";
 export type Theme = "light" | "dark" | "system";
 export type StatPeriod = "12h" | "24h" | "7d" | "14d" | "30d";
 
+export type TimelineView = "day" | "throughput";
+
+/** A single opened or merged PR event, used to bucket throughput over time. */
+export interface ActivityEvent {
+  at: number;
+  author: string;
+}
+
 export interface GithubUser {
   login: string;
   avatar_url: string;

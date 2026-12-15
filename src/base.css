@@ -41,6 +41,19 @@
     --color-yellow: 38 90% 44%;
     --color-orange: 25 85% 46%;
     --color-purple: 258 60% 55%;
+    /* Throughput chart: neutral "opened" baseline against purple "merged" */
+    --color-chart-opened: 215 14% 55%;
+
+    /* shadcn-vue chart (unovis) theme */
+    --vis-tooltip-background-color: none !important;
+    --vis-tooltip-border-color: none !important;
+    --vis-tooltip-text-color: none !important;
+    --vis-tooltip-shadow-color: none !important;
+    --vis-tooltip-backdrop-filter: none !important;
+    --vis-tooltip-padding: none !important;
+    --vis-primary-color: var(--primary);
+    --vis-secondary-color: var(--color-purple);
+    --vis-text-color: var(--muted-foreground);
     --color-sla-warn: 38 90% 44%;
     --color-sla-breach: 0 72% 52%;
   }
@@ -80,6 +93,7 @@
     --color-yellow: 43 90% 59%;
     --color-orange: 28 85% 59%;
     --color-purple: 258 73% 72%;
+    --color-chart-opened: 215 16% 47%;
     --color-sla-warn: 43 90% 59%;
     --color-sla-breach: 0 72% 60%;
   }

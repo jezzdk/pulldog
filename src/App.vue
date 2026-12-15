@@ -12,7 +12,7 @@ import {
   SLA_WARNING_KEY,
   SLA_BREACH_KEY,
 } from "@/composables/useSla";
-import type { SlaStatus, StatPeriod } from "@/types";
+import type { ActivityEvent, SlaStatus, StatPeriod } from "@/types";
 import {
   useTimelineSettings,
   type TimelineSettings,
@@ -35,6 +35,7 @@ import RepoDialog from "@/components/RepoDialog.vue";
 import SummaryBar from "@/components/SummaryBar.vue";
 import SlaLegend from "@/components/SlaLegend.vue";
 import DayTimeline from "@/components/DayTimeline.vue";
+import ThroughputChart from "@/components/ThroughputChart.vue";
 import Badge from "@/components/ui/Badge.vue";
 import Card from "@/components/ui/Card.vue";
 import Dialog from "@/components/ui/Dialog.vue";
@@ -82,8 +83,14 @@ const {
 const TITLE_FILTER_KEY = "pulldog-title-filter";
 const titleFilterRegex = ref(localStorage.getItem(TITLE_FILTER_KEY) ?? "");
 
-const { settings: timelineSettings, save: saveTimelineSettings } =
-  useTimelineSettings();
+const {
+  settings: timelineSettings,
+  save: saveTimelineSettings,
+  view: timelineView,
+  setView: setTimelineView,
+  hideWeekends: throughputHideWeekends,
+  setHideWeekends: setThroughputHideWeekends,
+} = useTimelineSettings();
 
 const HIDE_DRAFTS_IN_ALL_KEY = "pulldog-hide-drafts-in-all";
 const HIDE_MERGED_IN_ALL_KEY = "pulldog-hide-merged-in-all";
@@ -145,6 +152,8 @@ type RepoActivity = {
   avgTimeToMergeHours: number | null;
   reviewedCount: number;
   mergedWithApprovalCount: number;
+  openedEvents: ActivityEvent[];
+  mergedEvents: ActivityEvent[];
 };
 const activityByRepo = ref<Record<string, RepoActivity>>({});
 const activityLoading = ref(true);
@@ -484,6 +493,32 @@ const filteredActivity = computed(() => {
         ? totalMergeMs / mergedWithApproval / 3_600_000
         : null,
   };
+});
+
+// Opened/merged events for the throughput chart, filtered by repo + author.
+const throughputEvents = computed(() => {
+  const repos =
+    selectedRepos.value.length > 0
+      ? selectedRepos.value
+      : Object.keys(activityByRepo.value);
+  const byAuthor = (e: ActivityEvent): boolean =>
+    selectedAuthors.value.length === 0 ||
+    selectedAuthors.value.includes(e.author);
+  const opened: ActivityEvent[] = [];
+  const merged: ActivityEvent[] = [];
+
+  for (const repo of repos) {
+    const a = activityByRepo.value[repo];
+
+    if (!a) {
+      continue;
+    }
+
+    opened.push(...a.openedEvents.filter(byAuthor));
+    merged.push(...a.mergedEvents.filter(byAuthor));
+  }
+
+  return { opened, merged };
 });
 
 const filteredGroups = computed<FilteredGroup[]>(() =>
@@ -1287,6 +1322,9 @@ onMounted(async () => {
       v-model:search-q="searchQ"
       v-model:selected-repos="selectedRepos"
       v-model:selected-authors="selectedAuthors"
+      :timeline-view="timelineView"
+      :show-timeline-toggle="timelineSettings.enabled"
+      @update:timeline-view="setTimelineView"
       :repo-options="repoOptions"
       :author-options="authorOptions"
       :author-avatars="authorAvatars"
@@ -1348,9 +1386,20 @@ onMounted(async () => {
           <SlaLegend />
         </div>
 
+        <!-- Opened vs merged throughput (toggled from the filter bar) -->
+        <ThroughputChart
+          v-if="timelineSettings.enabled && timelineView === 'throughput'"
+          :opened="throughputEvents.opened"
+          :merged="throughputEvents.merged"
+          :period="statPeriod"
+          :hide-weekends="throughputHideWeekends"
+          :loading="activityLoading"
+          @update:hide-weekends="setThroughputHideWeekends"
+        />
+
         <!-- Day timeline -->
         <DayTimeline
-          v-if="timelineSettings.enabled"
+          v-else-if="timelineSettings.enabled"
           :date="timelineDate"
           :start-time="timelineSettings.startTime"
           :end-time="timelineSettings.endTime"
